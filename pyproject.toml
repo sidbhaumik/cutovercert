@@ -3,6 +3,8 @@ name = "cutovercert"
 version = "0.5.0"
 description = "Certify that a rebuilt table is safe for the models and strategies that depend on it"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.13"  # Spark 3.5 does not support 3.13
 dependencies = [
     "pyyaml>=6",

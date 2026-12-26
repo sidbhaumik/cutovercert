@@ -1,5 +1,7 @@
 # CutoverCert
 
+[![tests](https://github.com/sidbhaumik/cutovercert/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sidbhaumik/cutovercert/actions/workflows/tests.yml)
+
 **Prove that a rebuilt table is safe for the models that depend on it, before you switch.**
 
 A data team replaces table A with table B: new stack, new column names, some new logic. The usual
@@ -159,3 +161,9 @@ All five planned milestones are done. The [spec](docs/spec.md) covers the design
 ```bash
 .venv/bin/pytest
 ```
+
+The same tests run on GitHub for every push and pull request, on Python 3.11 and 3.12.
+
+## License
+
+[MIT](LICENSE)
