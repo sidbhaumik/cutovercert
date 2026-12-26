@@ -1,0 +1,7 @@
+resources:
+  volumes:
+    files:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.demo_schema.name}
+      name: files
+      comment: Contracts, certificates and staging files.

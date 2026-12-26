@@ -1,0 +1,161 @@
+# CutoverCert
+
+**Prove that a rebuilt table is safe for the models that depend on it, before you switch.**
+
+A data team replaces table A with table B: new stack, new column names, some new logic. The usual
+sign-off is "it matches at 99%". CutoverCert shows why that is not enough, and what to check instead.
+
+In the demo, one region's feed is converted from minutes to hours twice. Every column still matches
+the old table at 99% or better. CutoverCert blocks the switch, because the errors all sit in one
+region and change which customers receive a retention offer.
+
+> All data is synthetic, from a fictional streaming service.
+
+## Does it work?
+
+150 random synthetic migrations, compared with two versions of the 99% test
+([full results and caveats](docs/benchmark.md)):
+
+| Blocked | Simple 99% test | 99% test that allows for intended changes | CutoverCert |
+|---|---|---|---|
+| 50 healthy migrations | 30 | 0 | **0** |
+| 76 defects over the contract's limits | 59 | 35 | **76** |
+
+The other 24 runs had defects smaller than the limits, or that hit nobody. This shows that the engine
+enforces its contract. It does not predict detection rates on real data.
+
+## Try it
+
+You need Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/). Spark and Java install inside
+the project folder. No Databricks account is needed.
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e ".[local,dev,app]"
+.venv/bin/cutovercert demo
+```
+
+Then open `out/regional_feed/certificate.html`. To repeat the benchmark (about two minutes):
+
+```bash
+.venv/bin/cutovercert benchmark
+```
+
+## What it does
+
+1. Reads a [contract](src/cutovercert/demo/contract.yaml) agreed with the consumer: critical
+   columns, mappings, tolerances and approved logic changes.
+2. Converts B back into A's names, codes and units, and compares every row.
+3. Sorts each difference into **equivalent**, **expected** (it equals what the approved change says
+   it should be), **corrected** (it fixes a known bug in the old table) or **unexplained**.
+4. Checks unexplained differences overall and within every segment.
+5. Runs the consumer's model on both tables, and separates decisions moved by approved changes from
+   decisions moved by defects.
+6. Writes a one-page certificate, **READY FOR SIGN-OFF**, **NEEDS ACCEPTANCE** or **BLOCK**, plus a
+   JSON record.
+
+Every pass or fail is a fixed rule from the contract. A person still signs.
+
+## Demo scenarios
+
+| Scenario | Simple 99% test | CutoverCert |
+|---|---|---|
+| `clean`: renames, new codes and units, one approved change, two accepted corrections | Pass | Ready for sign-off |
+| `unaccepted_fix`: the same tables, corrections not accepted yet | Pass | Needs acceptance |
+| `undeclared_fix`: the new table fixes an old bug nobody wrote down | **Pass** | **Block** |
+| `regional_feed`: hours converted twice for one region's feed | **Pass** | **Block** |
+| `stale_duplicates`: old duplicates removed, but the outdated copy kept | **Pass** | **Block** |
+| `duplicate_keys`: a join repeats some customers | **Pass** | **Block** |
+| `null_to_zero`: missing survey scores become 0 | Fail | Block |
+| `timezone_shift`: last-active date taken in UTC | Fail | Block |
+
+## Run it on Databricks
+
+You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/), a workspace with Unity
+Catalog and serverless compute, and a catalog where you can create a schema.
+
+```bash
+databricks bundle deploy --profile <your-profile>
+```
+
+```bash
+databricks bundle run cutover_demo --profile <your-profile>
+```
+
+The [bundle](databricks.yml) creates one schema (`workspace.cutovercert_dev` by default), a volume,
+one unscheduled job and the sign-off app. The job writes synthetic Delta tables, certifies nine cutovers, and fails if any
+verdict differs from what was planted. Results go to the `certificates` table, and the pages to the
+`files` volume. `databricks bundle destroy` deletes the schema and everything in it.
+
+On Databricks, each certificate also:
+
+- **Finds who reads the old table**, from Unity Catalog lineage, and which contracted columns they read.
+  A table that is not in the contract blocks the cutover.
+- **Pins both tables to a Delta version**, so the evidence can be reproduced.
+
+To certify your own tables, run the `certify` command as a wheel task. `--gate` makes the task fail
+unless the verdict is ready, so a cutover step that depends on it cannot run.
+
+## Let AI draft the column mappings
+
+Matching old columns to new ones is slow by hand. A model can draft it, the data tests the draft, and a
+person approves each line. The certifier refuses the contract until every line is approved.
+
+1. On Databricks, `cutovercert suggest --old ... --new ... --out draft.yaml` writes the draft. The demo job
+   does this too, and saves it in the volume under `drafts/`.
+2. Lines marked `CHECK` need a closer look. In the demo it marks three: the changed activity rule, the
+   wrong ticket counts and the load time.
+3. Approve line by line:
+
+```bash
+.venv/bin/cutovercert review draft.yaml --reviewer "Your Name"
+```
+
+Editing a line afterwards cancels its approval. The draft has the strictest limits and no approved
+changes, because what is allowed to change is a decision for people.
+
+On three made-up table pairs, run three times each, both models tried found every real partner. Matching
+by similar names found half. [Results and limits](docs/mapping.md).
+
+The model runs inside Databricks. It sees column names, types, null rates, the lowest and highest numbers and
+dates, and short lists of codes. Use `--names-only` to leave out the ranges and codes.
+
+## Sign it off
+
+A certificate is evidence. A person still decides. The [sign-off app](app/) shows each cutover, its
+evidence, and who approved or rejected it.
+
+- The table owner and the consumer both sign, and they must be different people.
+- A blocked certificate cannot be signed. The consumer has to accept each correction to the old table.
+- Approval is refused if either table, or the evidence files, changed after certification.
+- Decisions are only ever added. Changing your mind adds a new entry and keeps the old one.
+
+Try it locally with made-up people:
+
+```bash
+.venv/bin/cutovercert demo
+```
+
+```bash
+CUTOVERCERT_DEMO=out .venv/bin/uvicorn app:app --app-dir app --port 8791
+```
+
+On Databricks, `bundle deploy` creates the app. Run the demo job once, then start the app:
+
+```bash
+databricks bundle run signoff --profile <your-profile>
+```
+
+A running app uses compute until you stop it with `databricks apps stop <app-name>`. Edit the
+`approvers` table to choose who can sign. It starts with you in both roles, so approving a cutover needs
+a second person there. The app has its own identity, which can read the schema and add sign-offs.
+
+## Status
+
+All five planned milestones are done. The [spec](docs/spec.md) covers the design and its limits.
+
+## Tests
+
+```bash
+.venv/bin/pytest
+```

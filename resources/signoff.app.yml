@@ -1,0 +1,26 @@
+resources:
+  apps:
+    signoff:
+      name: ${var.app_name}
+      description: Review cutover certificates and sign them off.
+      source_code_path: ../app
+      config:
+        command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+        env:
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: warehouse
+          - name: CUTOVERCERT_FILES
+            value_from: files
+          - name: TWO_PERSON_RULE
+            value: "true"
+      # The demo job grants the rest: read the schema, and add rows to `signoffs` only.
+      resources:
+        - name: warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: files
+          uc_securable:
+            securable_type: VOLUME
+            securable_full_name: ${resources.volumes.files.id}
+            permission: READ_VOLUME

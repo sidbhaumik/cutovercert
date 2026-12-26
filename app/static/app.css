@@ -1,0 +1,32 @@
+:root{--ink:#17212b;--muted:#5b6773;--line:#dce1e6;--ok:#17693f;--bad:#a3231f;--wait:#7d5200;--link:#1b5a8c}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f4;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h1 a{color:inherit;text-decoration:none}
+h2{font-size:20px;margin:0 0 4px;overflow-wrap:anywhere}h3{font-size:16px;margin:28px 0 8px}
+main{max-width:1040px;margin:24px auto;padding:24px 28px;background:#fff;border:1px solid var(--line)}
+.muted{color:var(--muted)}p{margin:6px 0}a{color:var(--link)}
+#message{max-width:1040px;margin:16px auto 0;padding:10px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--bad)}
+#message.good{border-left-color:var(--ok)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.status{font-weight:600;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}
+.verdict{margin:16px 0;padding:14px 18px;color:#fff;background:var(--bad)}
+.verdict.ok{background:var(--ok);color:#fff}.verdict.wait{background:var(--wait);color:#fff}
+.verdict strong{font-size:20px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.role{border:1px solid var(--line);padding:14px 16px}.role h4{margin:0 0 4px;font-size:15px}
+form{margin-top:16px;padding:16px;border:1px solid var(--line);background:#f7f9fa}
+label{display:block;margin:8px 0}label input{margin-right:8px}
+textarea{display:block;width:100%;min-height:64px;margin-top:4px;padding:8px;font:inherit;border:1px solid #8b96a1}
+button,select{font:inherit;padding:7px 16px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--ok);border-color:var(--ok);color:#fff}
+button:disabled{opacity:.5;cursor:default}.buttons{display:flex;gap:10px;margin-top:12px}
+:focus-visible{outline:3px solid #4b9cd3;outline-offset:2px}
+iframe{width:100%;height:720px;border:1px solid var(--line)}
+@media(max-width:640px){main,header{padding:16px}main{margin:0;border:0}.roles{grid-template-columns:1fr}}
+.when{white-space:nowrap}
+[hidden]{display:none!important}

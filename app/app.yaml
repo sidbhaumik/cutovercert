@@ -1,0 +1,9 @@
+# Used when the app is deployed from the UI. The bundle has the same settings.
+command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: warehouse
+  - name: CUTOVERCERT_FILES
+    valueFrom: files
+  - name: TWO_PERSON_RULE
+    value: "true"

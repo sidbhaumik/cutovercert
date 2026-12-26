@@ -1,0 +1,38 @@
+# No workspace or profile is named here. Pass yours: databricks bundle deploy --profile <name>
+bundle:
+  name: cutovercert
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Existing catalog that will hold the demo schema
+    default: workspace
+  schema:
+    description: Schema created by this bundle. `bundle destroy` deletes it and everything in it.
+    default: cutovercert_dev
+  app_name:
+    description: "Sign-off app name: lowercase letters, digits and hyphens, at most 30 characters"
+    default: cutovercert-${workspace.current_user.domain_friendly_name}
+  owner_emails:
+    description: Who may sign as table owner, comma-separated. Used once, to fill the approvers table.
+    default: ${workspace.current_user.userName}
+  consumer_emails:
+    description: Who may sign as consumer, comma-separated. Used once, to fill the approvers table.
+    default: ${workspace.current_user.userName}
+  warehouse_id:
+    description: SQL warehouse the app queries. Looked up by name; pass an ID to use another one.
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+artifacts:
+  wheel:
+    type: whl
+    build: uv build --wheel
+    path: .
+    dynamic_version: true  # a fresh version per deploy, so jobs never reuse an old wheel
+
+targets:
+  dev:
+    default: true

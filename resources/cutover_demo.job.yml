@@ -1,0 +1,90 @@
+resources:
+  jobs:
+    cutover_demo:
+      name: cutovercert-demo
+      description: Creates synthetic tables, drafts column mappings, certifies nine cutovers, and grades the verdicts.
+      performance_target: PERFORMANCE_OPTIMIZED  # someone is waiting on this demo; use STANDARD for scheduled runs
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      tags:
+        project: cutovercert
+        aidevkit_project: ai-dev-kit
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: setup
+          environment_key: default
+          python_wheel_task:
+            package_name: cutovercert
+            entry_point: cutovercert-job
+            parameters:
+              - setup-databricks-demo
+              - --schema=${var.catalog}.${resources.schemas.demo_schema.name}
+              - --volume=/Volumes/${var.catalog}/${resources.schemas.demo_schema.name}/${resources.volumes.files.name}
+
+        - task_key: signoff_tables
+          depends_on:
+            - task_key: setup
+          environment_key: default
+          python_wheel_task:
+            package_name: cutovercert
+            entry_point: cutovercert-job
+            parameters:
+              - setup-signoff
+              - --schema=${var.catalog}.${resources.schemas.demo_schema.name}
+              - --owners=${var.owner_emails}
+              - --consumers=${var.consumer_emails}
+              - --app-principal=${resources.apps.signoff.service_principal_client_id}
+
+        - task_key: suggest_mappings  # writes a draft that nothing uses until a person approves it
+          depends_on:
+            - task_key: setup
+          timeout_seconds: 900
+          environment_key: default
+          python_wheel_task:
+            package_name: cutovercert
+            entry_point: cutovercert-job
+            parameters:
+              - suggest
+              - --old=${var.catalog}.${var.schema}.customer_activity
+              - --new=${var.catalog}.${var.schema}.customer_activity_v2_clean
+              - --out=/Volumes/${var.catalog}/${var.schema}/files/drafts/customer_activity.yaml
+              - --overwrite
+
+        - task_key: certify
+          depends_on:
+            - task_key: setup
+          for_each_task:
+            inputs: '["clean","unaccepted_fix","undeclared_fix","regional_feed","null_to_zero","timezone_shift","stale_duplicates","duplicate_keys","forgotten_consumer"]'
+            concurrency: 5
+            task:
+              task_key: certify_one
+              timeout_seconds: 900  # longer than the lineage wait, so a slow start cannot hang the job
+              max_retries: 1
+              environment_key: default
+              python_wheel_task:
+                package_name: cutovercert
+                entry_point: cutovercert-job
+                parameters:
+                  - certify
+                  - --contract=/Volumes/${var.catalog}/${var.schema}/files/contracts/{{input}}.yaml
+                  - --old=${var.catalog}.${var.schema}.customer_activity
+                  - --new=${var.catalog}.${var.schema}.customer_activity_v2_{{input}}
+                  - --model=cutovercert.demo.model:RetentionStrategy
+                  - --out=/Volumes/${var.catalog}/${var.schema}/files/certificates
+                  - --results=${var.catalog}.${var.schema}.certificates
+
+        - task_key: grade
+          depends_on:
+            - task_key: certify
+          environment_key: default
+          python_wheel_task:
+            package_name: cutovercert
+            entry_point: cutovercert-job
+            parameters:
+              - grade-databricks-demo
+              - --schema=${var.catalog}.${var.schema}

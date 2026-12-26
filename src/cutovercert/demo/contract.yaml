@@ -1,0 +1,80 @@
+# What the retention team needs from customer_activity.
+# Expressions are Spark SQL and run as written, so review contract changes like code.
+name: customer_activity cutover
+consumer: Retention offers (churn model)
+old_table: legacy.customer_activity
+new_table: core.customer_activity_v2
+
+key: {old: cust_id, new: customer_id}
+snapshot: {old: snapshot_dt, new: snapshot_date}
+
+# Contracted columns to check group by group.
+segments: [region, plan]
+
+limits:
+  # The familiar test, reported for comparison only. It does not decide the verdict.
+  simple_match_rate: 0.99
+  unexplained_rate: 0.01            # per column, all rows
+  segment_unexplained_rate: 0.02    # per column, within any one segment
+  decision_change_rate: 0.02        # all causes, including approved changes
+  unexplained_decision_change_rate: 0.001
+  segment_unexplained_decision_change_rate: 0.005
+
+columns:
+  - name: region
+    old: region_cd
+    new: region
+    value_map: {NE: northeast, SE: southeast, MW: midwest, SW: southwest, W: west, MTN: mountain}
+    unexplained_rate: 0
+
+  - name: plan
+    old: plan_cd
+    new: plan_tier
+    value_map: {B: basic, S: standard, P: premium}
+    unexplained_rate: 0
+
+  - name: tenure_months
+    old: tenure_months
+    new: tenure_months
+
+  - name: watch_minutes
+    old: watch_minutes_30d
+    new: watch_hours_30d
+    new_as_old: watch_hours_30d * 60
+    tolerance: 0.01
+
+  - name: active_days
+    old: active_days_30d
+    new: qualified_active_days_30d
+    approved_change:
+      id: CHG-014
+      reason: Days with only sessions under one minute no longer count as active.
+      expected: active_days_30d - micro_session_days_30d
+
+  - name: survey_score
+    old: survey_score
+    new: survey_score
+
+  - name: support_tickets
+    old: support_tickets_90d
+    new: support_tickets_90d
+    unexplained_rate: 0.002
+    legacy_fix:
+      id: FIX-003
+      reason: The old table counted every ticket twice for merged accounts.
+      affected_when: is_merged_account
+      correct_value: support_tickets_90d div 2
+      accepted_by: Retention lead, 2026-12-10
+
+  - name: last_active_date
+    old: last_active_dt
+    new: last_active_date
+
+legacy_duplicates:
+  id: FIX-007
+  reason: Reloads in the old pipeline left an earlier copy of some customers.
+  keep_latest: etl_loaded_at
+  accepted_by: Retention lead, 2026-12-10
+
+retired_columns: [micro_session_days_30d, is_merged_account, etl_loaded_at]   # in the old table only, on purpose
+added_columns: [load_ts]                    # in the new table only, on purpose
