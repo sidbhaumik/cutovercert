@@ -1,15 +1,14 @@
-# CutoverCert
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+  <img src="docs/banner-light.svg" width="100%" alt="CutoverCert: prove that a rebuilt table is safe for the models that depend on it, before you switch. In the demo, 99.32% of rows match, which passes a 99% test. But 13.42% are wrong in one region, so CutoverCert blocks the switch.">
+</picture>
 
 [![tests](https://github.com/sidbhaumik/cutovercert/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sidbhaumik/cutovercert/actions/workflows/tests.yml)
 
-**Prove that a rebuilt table is safe for the models that depend on it, before you switch.**
-
-A data team replaces table A with table B: new stack, new column names, some new logic. The usual
-sign-off is "it matches at 99%". CutoverCert shows why that is not enough, and what to check instead.
-
-In the demo, one region's feed is converted from minutes to hours twice. Every column still matches
-the old table at 99% or better. CutoverCert blocks the switch, because the errors all sit in one
-region and change which customers receive a retention offer.
+When a data team rebuilds a table, the usual sign-off is "it matches at 99%". The banner shows how that
+goes wrong. One region's feed is converted from minutes to hours twice, yet every column still matches at
+99% or better. CutoverCert **finds where the errors sit, shows which decisions they change, and blocks the
+switch**.
 
 > All data is synthetic, from a fictional streaming service.
 
