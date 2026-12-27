@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 416" role="img" aria-label="CutoverCert. Five customers are compared between an old and a new table. 99.32% of all rows match, but 13.42% are wrong in one region, so the switch is blocked.">
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#f0f3f6}
+.name{font-size:56px;font-weight:700;letter-spacing:-1.8px}
+.tag{font-size:21px}
+.head{font-size:16px;font-weight:600}
+.small{font-size:13px;fill:#a3aeb9}
+.id{font-size:14px;fill:#a3aeb9;font-variant-numeric:tabular-nums}
+.value{font-size:16px;font-variant-numeric:tabular-nums}
+.note{font-size:16px;fill:#ff7a6e}
+.big{font-size:31px;font-weight:650;letter-spacing:-.5px}
+.sub{font-size:16px;fill:#a3aeb9}
+.fine{opacity:.6}
+.line{transform-box:fill-box;transform-origin:left}
+@media (prefers-reduced-motion:no-preference){
+@keyframes m0{0%,4%{opacity:0}7%,96%{opacity:1}100%{opacity:0}}.m0{animation:m0 15s ease infinite}
+@keyframes m1{0%,8%{opacity:0}11%,96%{opacity:1}100%{opacity:0}}.m1{animation:m1 15s ease infinite}
+@keyframes m2{0%,12%{opacity:0}15%,96%{opacity:1}100%{opacity:0}}.m2{animation:m2 15s ease infinite}
+@keyframes m3{0%,16%{opacity:0}19%,96%{opacity:1}100%{opacity:0}}.m3{animation:m3 15s ease infinite}
+@keyframes m4{0%,20%{opacity:0}23%,96%{opacity:1}100%{opacity:0}}.m4{animation:m4 15s ease infinite}
+@keyframes s0{0%,30%{opacity:0}33%,96%{opacity:1}100%{opacity:0}}.s0{animation:s0 15s ease infinite}
+@keyframes l0{0%,28%{transform:scaleX(0)}31%,96%{transform:scaleX(1)}100%{transform:scaleX(0)}}.l0{animation:l0 15s ease infinite}
+@keyframes s1{0%,44%{opacity:0}47%,96%{opacity:1}100%{opacity:0}}.s1{animation:s1 15s ease infinite}
+@keyframes l1{0%,42%{transform:scaleX(0)}45%,96%{transform:scaleX(1)}100%{transform:scaleX(0)}}.l1{animation:l1 15s ease infinite}
+@keyframes s2{0%,60%{opacity:0}63%,96%{opacity:1}100%{opacity:0}}.s2{animation:s2 15s ease infinite}
+@keyframes l2{0%,58%{transform:scaleX(0)}61%,96%{transform:scaleX(1)}100%{transform:scaleX(0)}}.l2{animation:l2 15s ease infinite}
+@keyframes dim{0%,42%{opacity:1}45%,96%{opacity:.6}100%{opacity:1}}.fine{animation:dim 15s ease infinite}
+}
+</style>
+<rect x=".5" y=".5" width="887" height="415" rx="12" fill="#111a24" stroke="#2b3947"/>
+<text class="name" x="33" y="84">CutoverCert</text>
+<text class="tag" x="36" y="124">Prove that a rebuilt table</text>
+<text class="tag" x="36" y="152">is safe for the models that</text>
+<text class="tag" x="36" y="180">depend on it, before you switch.</text>
+<g class="s1"><text class="note" x="36" y="238">Customer 1000144 watched 21.1 hours.</text><text class="note" x="36" y="261">The new table says 0.35.</text></g>
+<text class="head" x="410" y="52">Old table</text><text class="head" x="662" y="52">New table</text>
+<text class="small" x="422" y="78">customer</text><text class="small" x="588" y="78" text-anchor="end">watch time</text>
+<text class="small" x="674" y="78">customer</text><text class="small" x="840" y="78" text-anchor="end">watch time</text>
+<g class="fine">
+<rect x="410" y="90" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="422" y="112">1000141</text>
+<text class="value" x="588" y="112" text-anchor="end">1,741 min</text>
+<rect x="662" y="90" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="674" y="112">1000141</text>
+<text class="value" x="840" y="112" text-anchor="end">29.0 h</text>
+<g class="m0"><path d="M604 107.0H658" stroke="#56c4a9" stroke-width="2"/><circle cx="631" cy="107.0" r="11" fill="#111a24" stroke="#56c4a9" stroke-width="2"/><path transform="translate(631 107.0)" d="M-5 0L-1.5 4L5 -4" fill="none" stroke="#56c4a9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="fine">
+<rect x="410" y="128" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="422" y="150">1000142</text>
+<text class="value" x="588" y="150" text-anchor="end">1,063 min</text>
+<rect x="662" y="128" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="674" y="150">1000142</text>
+<text class="value" x="840" y="150" text-anchor="end">17.7 h</text>
+<g class="m1"><path d="M604 145.0H658" stroke="#56c4a9" stroke-width="2"/><circle cx="631" cy="145.0" r="11" fill="#111a24" stroke="#56c4a9" stroke-width="2"/><path transform="translate(631 145.0)" d="M-5 0L-1.5 4L5 -4" fill="none" stroke="#56c4a9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="fine">
+<rect x="410" y="166" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="422" y="188">1000143</text>
+<text class="value" x="588" y="188" text-anchor="end">1,242 min</text>
+<rect x="662" y="166" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="674" y="188">1000143</text>
+<text class="value" x="840" y="188" text-anchor="end">20.7 h</text>
+<g class="m2"><path d="M604 183.0H658" stroke="#56c4a9" stroke-width="2"/><circle cx="631" cy="183.0" r="11" fill="#111a24" stroke="#56c4a9" stroke-width="2"/><path transform="translate(631 183.0)" d="M-5 0L-1.5 4L5 -4" fill="none" stroke="#56c4a9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="">
+<rect x="410" y="204" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="422" y="226">1000144</text>
+<text class="value" x="588" y="226" text-anchor="end">1,268 min</text>
+<rect x="662" y="204" width="190" height="34" rx="5" fill="#1b2733"/>
+<rect class="m3" x="662" y="204" width="190" height="34" rx="5" fill="#46201f" stroke="#ff7a6e" stroke-width="1.5"/>
+<text class="id" x="674" y="226">1000144</text>
+<text class="value" x="840" y="226" text-anchor="end">0.35 h</text>
+<g class="m3"><path d="M604 221.0H658" stroke="#ff7a6e" stroke-width="2"/><circle cx="631" cy="221.0" r="11" fill="#111a24" stroke="#ff7a6e" stroke-width="2"/><path transform="translate(631 221.0)" d="M-4 -4L4 4M4 -4L-4 4" fill="none" stroke="#ff7a6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="fine">
+<rect x="410" y="242" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="422" y="264">1000145</text>
+<text class="value" x="588" y="264" text-anchor="end">1,477 min</text>
+<rect x="662" y="242" width="190" height="34" rx="5" fill="#1b2733"/>
+<text class="id" x="674" y="264">1000145</text>
+<text class="value" x="840" y="264" text-anchor="end">24.6 h</text>
+<g class="m4"><path d="M604 259.0H658" stroke="#56c4a9" stroke-width="2"/><circle cx="631" cy="259.0" r="11" fill="#111a24" stroke="#56c4a9" stroke-width="2"/><path transform="translate(631 259.0)" d="M-5 0L-1.5 4L5 -4" fill="none" stroke="#56c4a9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<rect x="36" y="318" width="256" height="2" fill="#2b3947"/>
+<rect class="line l0" x="36" y="318" width="256" height="2" fill="#56c4a9"/>
+<rect x="316" y="318" width="256" height="2" fill="#2b3947"/>
+<rect class="line l1" x="316" y="318" width="256" height="2" fill="#ff7a6e"/>
+<rect x="596" y="318" width="256" height="2" fill="#2b3947"/>
+<rect class="line l2" x="596" y="318" width="256" height="2" fill="#ff7a6e"/>
+<text class="small" x="852" y="300" text-anchor="end">5 of 50,000 customers shown</text>
+<g class="s0"><text class="big" x="36" y="359" style="fill:#56c4a9">99.32% match</text><text class="sub" x="36" y="387">A simple 99% test says go</text></g>
+<g class="s1"><text class="big" x="316" y="359" style="fill:#ff7a6e">13.42% wrong</text><text class="sub" x="316" y="387">in one region with a broken feed</text></g>
+<g class="s2"><rect x="596" y="329" width="122" height="36" rx="5" fill="#d13a30"/><text class="big" x="657" y="357" text-anchor="middle" style="fill:#fff;font-size:27px;letter-spacing:1px">BLOCK</text><text class="sub" x="596" y="387">226 customer offers would change</text></g>
+</svg>

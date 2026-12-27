@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img src="docs/banner-light.svg" width="100%" alt="CutoverCert: prove that a rebuilt table is safe for the models that depend on it, before you switch. In the demo, 99.32% of rows match, which passes a 99% test. But 13.42% are wrong in one region, so CutoverCert blocks the switch.">
-</picture>
+<img src="docs/banner.svg" width="100%" alt="CutoverCert: prove that a rebuilt table is safe for the models that depend on it, before you switch. In the demo, 99.32% of rows match, which passes a 99% test. But 13.42% are wrong in one region, so CutoverCert blocks the switch.">
 
 [![tests](https://github.com/sidbhaumik/cutovercert/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sidbhaumik/cutovercert/actions/workflows/tests.yml)
 
