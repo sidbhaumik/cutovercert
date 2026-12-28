@@ -67,6 +67,36 @@ Every pass or fail is a fixed rule from the contract. A person still signs.
 | `null_to_zero`: missing survey scores become 0 | Fail | Block |
 | `timezone_shift`: last-active date taken in UTC | Fail | Block |
 
+## Certify several days, not just one
+
+Some problems never show on the day you happen to check. Before a switch, teams run both tables side by
+side for a while. Add this to the contract, and `certify` judges the days together:
+
+```yaml
+parallel_run:
+  clean_days: 5             # this many clean days in a row, up to the latest
+  include_month_end: true   # and a month end among them
+  drift_horizon_days: 30    # block if a growing difference would pass its limit within 30 days
+  arrival: {column: load_ts, deadline: "06:00", timezone: UTC}   # the day after the snapshot
+```
+
+In every one of these demo runs, the latest day would pass on its own:
+
+| Parallel run | Verdict |
+|---|---|
+| `run_clean`: five clean days, month end included, all on time | Ready for sign-off |
+| `run_too_short`: clean, but only three days so far | Keep running |
+| `run_month_end`: plan changes applied a day early, on the last day of the month only | **Block** |
+| `run_late`: the data is right, but one load missed the deadline | **Block** |
+| `run_drift`: a date error reaches more customers each day, still under every limit | **Block** |
+
+```bash
+.venv/bin/cutovercert demo runs
+```
+
+**Keep running** means no defects so far, but not enough days. It gives the earliest day that could
+complete the run, and it cannot be signed.
+
 ## Run it on Databricks
 
 You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/), a workspace with Unity
@@ -79,6 +109,8 @@ databricks bundle deploy --profile <your-profile>
 ```bash
 databricks bundle run cutover_demo --profile <your-profile>
 ```
+
+The demo job covers the single-day scenarios. Parallel runs have only been run locally so far.
 
 The [bundle](databricks.yml) creates one schema (`workspace.cutovercert_dev` by default), a volume,
 one unscheduled job and the sign-off app. The job writes synthetic Delta tables, certifies nine cutovers, and fails if any
@@ -124,7 +156,7 @@ A certificate is evidence. A person still decides. The [sign-off app](app/) show
 evidence, and who approved or rejected it.
 
 - The table owner and the consumer both sign, and they must be different people.
-- A blocked certificate cannot be signed. The consumer has to accept each correction to the old table.
+- A blocked certificate, or an unfinished parallel run, cannot be signed. The consumer has to accept each correction to the old table.
 - Approval is refused if either table, or the evidence files, changed after certification.
 - Decisions are only ever added. Changing your mind adds a new entry and keeps the old one.
 
@@ -150,7 +182,7 @@ a second person there. The app has its own identity, which can read the schema a
 
 ## Status
 
-All five planned milestones are done. The [spec](docs/spec.md) covers the design and its limits.
+All five planned milestones are done, and parallel runs were added after them. The [spec](docs/spec.md) covers the design and its limits.
 
 ## Tests
 

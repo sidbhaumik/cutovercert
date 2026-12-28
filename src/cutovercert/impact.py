@@ -21,6 +21,7 @@ from .compare import Comparison, SegmentResult
 from .contract import Contract
 
 # Takes a frame with the contracted column names; returns one True/False decision per row, in order.
+# frame.attrs["snapshot"] holds the snapshot date, for models that need to know which day it is.
 Decide = Callable[[pd.DataFrame], np.ndarray]
 
 
@@ -73,6 +74,7 @@ def measure_impact(contract: Contract, comparison: Comparison, decide: Decide) -
 
     def decisions(side: str) -> np.ndarray:
         frame = pdf[[f"{side}__{n}" for n in names]].set_axis(names, axis=1)
+        frame.attrs["snapshot"] = comparison.old_snapshots[0]
         out = np.asarray(decide(frame)).astype(bool)
         if out.shape != (len(frame),):
             raise ValueError("The model must return one decision per row")

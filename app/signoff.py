@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 ROLES = ("owner", "consumer")
 APPROVE, REJECT = "approve", "reject"
+# Anything else is refused, including a verdict this app does not know.
+SIGNABLE = ("READY FOR SIGN-OFF", "NEEDS ACCEPTANCE")
 
 
 class Refused(Exception):
@@ -59,8 +61,8 @@ def current(events: list[Event], certificate_id: str) -> dict[str, Event | None]
 
 
 def status(cert: Certificate, events: list[Event], is_newest: bool, two_person: bool) -> str:
-    if cert.verdict == "BLOCK":
-        return "Blocked"
+    if cert.verdict not in SIGNABLE:
+        return "Keep running" if cert.verdict == "KEEP RUNNING" else "Blocked"
     stands = current(events, cert.id)
     if any(e and e.decision == REJECT for e in stands.values()):
         return "Rejected"
@@ -94,7 +96,9 @@ def check(
         raise Refused("Unknown role or decision.")
     if role not in user_roles:
         raise Refused(f"{user} is not listed as {role} in the approvers table.")
-    if cert.verdict == "BLOCK":
+    if cert.verdict == "KEEP RUNNING":
+        raise Refused("This parallel run is too short to sign. Certify it again after more days.")
+    if cert.verdict not in SIGNABLE:
         raise Refused("A blocked certificate cannot be signed. Fix the table and certify it again.")
     if not is_newest:
         raise Refused("A newer certificate exists for this table. Review that one instead.")

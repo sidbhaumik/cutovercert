@@ -14,7 +14,16 @@ from .compare import Comparison, compare
 from .contract import Contract
 from .impact import Decide, Impact, measure_impact
 from .lineage import Lineage
-from .verdict import PENDING, READY, Check, pct, run_checks, simple_test_passes, verdict
+from .verdict import (
+    KEEP_RUNNING,
+    PENDING,
+    READY,
+    Check,
+    pct,
+    run_checks,
+    simple_test_passes,
+    verdict,
+)
 
 
 @dataclass
@@ -32,7 +41,7 @@ class Certificate:
 
     @property
     def failed(self) -> list[Check]:
-        return [c for c in self.checks if not c.passed and not c.pending]
+        return [c for c in self.checks if c.failed]
 
     @property
     def pending(self) -> list[Check]:
@@ -180,106 +189,65 @@ def _short(value: str | None) -> str:
     return value
 
 
-def to_html(cert: Certificate) -> str:
-    c, cmp, impact = cert.contract, cert.comparison, cert.impact
+def checks_section(checks: list[Check]) -> str:
     e = escape
     status = {True: '<span class="pass">Pass</span>', False: '<span class="fail">Fail</span>'}
-
-    wait = '<span class="wait">Accept?</span>'
+    accept = '<span class="wait">Accept?</span>'
+    more = '<span class="wait">Needs more days</span>'
     # Passing column checks are summed up in one line; the column evidence and the JSON have them all.
-    shown = [x for x in cert.checks if not x.passed or not x.column]
-    hidden = len(cert.checks) - len(shown)
+    shown = [x for x in checks if not x.passed or not x.column]
+    hidden = len(checks) - len(shown)
     note = f'<p class="muted">{hidden} column checks also passed.</p>' if hidden else ""
-    ordered = sorted(shown, key=lambda x: x.passed)
-    checks = _table(
-        [("Check", False), ("Found", False), ("Limit", False), ("Result", False)],
+    rows = [
         [
-            [e(x.name), e(x.found), e(x.limit), wait if x.pending else status[x.passed]]
-            for x in ordered
-        ],
-    )
-
-    def worst(col) -> str:
-        s = col.worst_segment
-        return f"{e(s.label)} ({pct(s.rate)})" if s and s.unexplained else "None"
-
-    columns = _table(
-        [
-            ("Column", False),
-            ("Matches old", True),
-            ("Expected", True),
-            ("Corrected", True),
-            ("Unexplained", True),
-            ("Worst segment", False),
-        ],
-        [
-            [
-                e(x.name),
-                pct(x.match_rate),
-                f"{x.expected:,}",
-                f"{x.corrected:,}",
-                f"{x.unexplained:,}",
-                worst(x),
-            ]
-            for x in cmp.columns
-        ],
-    )
-
-    parts = [f"<h2>Checks</h2>{checks}{note}<h2>Column evidence</h2>{columns}"]
-    if impact:
-        rows = [
-            [label, f"{s.changed:,}", pct(s.rate), f"{s.gained:,}", f"{s.lost:,}"]
-            for label, s in (
-                ("Corrections to the old table", impact.corrected),
-                ("Approved changes", impact.approved),
-                ("Defects", impact.unexplained),
-                ("Net effect of switching", impact.total),
-            )
+            e(x.name),
+            e(x.found),
+            e(x.limit),
+            accept if x.pending else more if x.waiting else status[x.passed],
         ]
-        parts.append(
-            f"<h2>Effect on {e(c.consumer)}</h2>"
-            f"<p>The model selects {impact.selected_old:,} of {impact.rows:,} customers on the old table "
-            f"and {impact.selected_new:,} on the new one.</p>"
-            + _table(
+        for x in sorted(shown, key=lambda x: x.passed)
+    ]
+    head = [("Check", False), ("Found", False), ("Limit", False), ("Result", False)]
+    return f"<h2>Checks</h2>{_table(head, rows)}{note}"
+
+
+def lineage_section(lineage: Lineage | None) -> str:
+    e = escape
+    if not lineage:
+        return ""
+    return (
+        "<h2>Who reads the old table</h2>"
+        + _table(
+            [("Table", False), ("Contracted columns it reads", False), ("In contract", False)],
+            [
                 [
-                    ("Cause", False),
-                    ("Decisions changed", True),
-                    ("Rate", True),
-                    ("Newly selected", True),
-                    ("Dropped", True),
-                ],
-                rows,
-            )
+                    e(x.table),
+                    e(", ".join(x.columns) or "None"),
+                    "Yes" if x.listed else '<span class="fail">No</span>',
+                ]
+                for x in lineage.consumers
+            ],
         )
-    if cert.lineage:
-        parts.append(
-            "<h2>Who reads the old table</h2>"
-            + _table(
-                [("Table", False), ("Contracted columns it reads", False), ("In contract", False)],
-                [
-                    [
-                        e(x.table),
-                        e(", ".join(x.columns) or "None"),
-                        "Yes" if x.listed else '<span class="fail">No</span>',
-                    ]
-                    for x in cert.lineage.consumers
-                ],
-            )
-            + '<p class="muted">Found in Unity Catalog lineage, one step downstream. Reads from outside '
-            "Databricks do not appear there.</p>"
-        )
-    examples = [
+        + '<p class="muted">Found in Unity Catalog lineage, one step downstream. Reads from outside '
+        "Databricks do not appear there.</p>"
+    )
+
+
+def examples_section(cmp: Comparison, title: str = "<h2>Unexplained examples</h2>") -> str:
+    e = escape
+    rows = [
         [e(x.name), e(str(r["key"])), e(_short(r["should_be"])), e(_short(r["is"]))]
         for x in cmp.columns
         for r in x.examples
     ]
-    if examples:
-        parts.append(
-            "<h2>Unexplained examples</h2>"
-            + _table(
-                [("Column", False), ("Key", False), ("Should be", True), ("Is", True)], examples
-            )
-        )
+    head = [("Column", False), ("Key", False), ("Should be", True), ("Is", True)]
+    return title + _table(head, rows) if rows else ""
+
+
+def agreed_section(c: Contract) -> str:
+    """What the contract already allows: approved changes, and corrections to the old table."""
+    e = escape
+    parts = []
     changes = [
         [
             e(x.approved_change.id),
@@ -317,27 +285,100 @@ def to_html(cert: Certificate) -> str:
                 [("ID", False), ("Where", False), ("Reason", False), ("Accepted by", False)], fixes
             )
         )
+    return "".join(parts)
 
+
+def document(cert, text: str, body: str, scope: str) -> str:
+    """The page around the evidence. `body` must already be safe HTML."""
+    e, c = escape, cert.contract
     versions = ""
     if cert.versions:
         versions = f" Delta versions: old {cert.versions['old']}, new {cert.versions['new']}."
-    simple = "would pass" if cert.simple_test_passes else "would fail"
-    ok = {READY: " ok", PENDING: " pending"}.get(cert.verdict, "")
+    tone = {READY: " ok", PENDING: " pending", KEEP_RUNNING: " pending"}.get(cert.verdict, "")
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(cert.verdict)}: {e(c.name)}</title><style>{CSS}</style></head><body><main>
 <h1>{e(c.name)}</h1>
 <p class="muted">{e(c.old_table)} to {e(c.new_table)}, for {e(c.consumer)}</p>
-<div class="verdict{ok}"><strong>{e(cert.verdict)}</strong><p>{e(summary(cert))}</p></div>
-<p>A simple test, with row counts and every column matching the old table at {pct(c.limits.simple_match_rate)} or better, <b>{simple}</b> this table.</p>
-{"".join(parts)}
+<div class="verdict{tone}"><strong>{e(cert.verdict)}</strong><p>{e(text)}</p></div>
+{body}
 <h2>What this does not prove</h2>
 <p>Matching the old table does not show the old table was right. This covers only the columns, segments and model
-in the contract, for the snapshot {e(", ".join(cmp.old_snapshots))}.</p>
+in the contract, for {e(scope)}.</p>
 <div class="sign"><div>Table owner, date</div><div>Consumer, date</div></div>
 <p class="muted" style="margin-top:32px">{e(c.mapping_note)} Certificate <code>{e(cert.id)}</code>, issued {e(cert.issued_at)}.{e(versions)} Contract <code>{e(c.sha256)}</code></p>
 </main></body></html>
 """
+
+
+def to_html(cert: Certificate) -> str:
+    c, cmp, impact = cert.contract, cert.comparison, cert.impact
+    e = escape
+    checks = checks_section(cert.checks)
+
+    def worst(col) -> str:
+        s = col.worst_segment
+        return f"{e(s.label)} ({pct(s.rate)})" if s and s.unexplained else "None"
+
+    columns = _table(
+        [
+            ("Column", False),
+            ("Matches old", True),
+            ("Expected", True),
+            ("Corrected", True),
+            ("Unexplained", True),
+            ("Worst segment", False),
+        ],
+        [
+            [
+                e(x.name),
+                pct(x.match_rate),
+                f"{x.expected:,}",
+                f"{x.corrected:,}",
+                f"{x.unexplained:,}",
+                worst(x),
+            ]
+            for x in cmp.columns
+        ],
+    )
+
+    parts = [f"{checks}<h2>Column evidence</h2>{columns}"]
+    if impact:
+        rows = [
+            [label, f"{s.changed:,}", pct(s.rate), f"{s.gained:,}", f"{s.lost:,}"]
+            for label, s in (
+                ("Corrections to the old table", impact.corrected),
+                ("Approved changes", impact.approved),
+                ("Defects", impact.unexplained),
+                ("Net effect of switching", impact.total),
+            )
+        ]
+        parts.append(
+            f"<h2>Effect on {e(c.consumer)}</h2>"
+            f"<p>The model selects {impact.selected_old:,} of {impact.rows:,} customers on the old table "
+            f"and {impact.selected_new:,} on the new one.</p>"
+            + _table(
+                [
+                    ("Cause", False),
+                    ("Decisions changed", True),
+                    ("Rate", True),
+                    ("Newly selected", True),
+                    ("Dropped", True),
+                ],
+                rows,
+            )
+        )
+    parts.append(lineage_section(cert.lineage))
+    parts.append(examples_section(cmp))
+    parts.append(agreed_section(c))
+
+    simple = "would pass" if cert.simple_test_passes else "would fail"
+    intro = (
+        "<p>A simple test, with row counts and every column matching the old table at "
+        f"{pct(c.limits.simple_match_rate)} or better, <b>{simple}</b> this table.</p>"
+    )
+    scope = f"the snapshot {', '.join(cmp.old_snapshots)}"
+    return document(cert, summary(cert), intro + "".join(parts), scope)
 
 
 def evidence_sha256(page: bytes, record: bytes) -> str:
@@ -347,9 +388,13 @@ def evidence_sha256(page: bytes, record: bytes) -> str:
     ).hexdigest()
 
 
-def write(cert: Certificate, folder: Path) -> Path:
+def write_files(page: str, record: dict, folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "certificate.json").write_text(json.dumps(to_dict(cert), indent=2) + "\n")
-    page = folder / "certificate.html"
-    page.write_text(to_html(cert))
-    return page
+    (folder / "certificate.json").write_text(json.dumps(record, indent=2) + "\n")
+    path = folder / "certificate.html"
+    path.write_text(page)
+    return path
+
+
+def write(cert: Certificate, folder: Path) -> Path:
+    return write_files(to_html(cert), to_dict(cert), folder)

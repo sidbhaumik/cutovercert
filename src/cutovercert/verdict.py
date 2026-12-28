@@ -11,6 +11,7 @@ from .lineage import Lineage
 
 READY = "READY FOR SIGN-OFF"
 PENDING = "NEEDS ACCEPTANCE"
+KEEP_RUNNING = "KEEP RUNNING"  # a parallel run with no defects, but not enough days yet
 BLOCK = "BLOCK"
 
 
@@ -23,6 +24,11 @@ class Check:
     column: str | None = None
     pending: bool = False  # not a defect: waiting for the consumer to accept a correction
     fix: str | None = None  # the correction this check is about
+    waiting: bool = False  # not a defect: needs more days of data
+
+    @property
+    def failed(self) -> bool:
+        return not (self.passed or self.pending or self.waiting)
 
 
 def pct(rate: float) -> str:
@@ -53,6 +59,32 @@ def adjusted_test_passes(contract: Contract, comparison: Comparison) -> bool:
     )
 
 
+def lineage_checks(lineage: Lineage) -> list[Check]:
+    checks = []
+    unlisted = [c.table for c in lineage.consumers if not c.listed]
+    checks.append(
+        Check(
+            "Every downstream table is listed",
+            not unlisted,
+            ("Not in the contract: " + ", ".join(unlisted))
+            if unlisted
+            else f"{len(lineage.consumers)} found, all listed",
+            "None unlisted",
+        )
+    )
+    checks.append(
+        Check(
+            "Lineage is complete enough to trust",
+            not lineage.not_seen,
+            ("Listed but not seen: " + ", ".join(lineage.not_seen))
+            if lineage.not_seen
+            else "Every listed table was seen",
+            "All listed tables seen",
+        )
+    )
+    return checks
+
+
 def run_checks(
     contract: Contract, cmp: Comparison, impact: Impact | None, lineage: Lineage | None = None
 ) -> list[Check]:
@@ -75,27 +107,7 @@ def run_checks(
     )
 
     if lineage:
-        unlisted = [c.table for c in lineage.consumers if not c.listed]
-        checks.append(
-            Check(
-                "Every downstream table is listed",
-                not unlisted,
-                ("Not in the contract: " + ", ".join(unlisted))
-                if unlisted
-                else f"{len(lineage.consumers)} found, all listed",
-                "None unlisted",
-            )
-        )
-        checks.append(
-            Check(
-                "Lineage is complete enough to trust",
-                not lineage.not_seen,
-                ("Listed but not seen: " + ", ".join(lineage.not_seen))
-                if lineage.not_seen
-                else "Every listed table was seen",
-                "All listed tables seen",
-            )
-        )
+        checks += lineage_checks(lineage)
 
     problems = {
         "null keys": k.old_null_keys + k.new_null_keys,
@@ -196,6 +208,8 @@ def run_checks(
 
 
 def verdict(checks: list[Check]) -> str:
-    if not checks or any(not c.passed and not c.pending for c in checks):
+    if not checks or any(c.failed for c in checks):
         return BLOCK
+    if any(c.waiting for c in checks):
+        return KEEP_RUNNING
     return PENDING if any(c.pending for c in checks) else READY

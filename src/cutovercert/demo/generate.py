@@ -107,9 +107,9 @@ def _stale(truth: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def legacy_table(truth: pd.DataFrame) -> pd.DataFrame:
+def legacy_table(truth: pd.DataFrame, day: date = SNAPSHOT) -> pd.DataFrame:
     """The old table, with its two long-standing bugs: double-counted tickets and leftover rows."""
-    loaded = pd.Timestamp("2026-12-01 03:00:00")
+    loaded = pd.Timestamp(day) + pd.Timedelta(days=1, hours=3)
     rows = pd.concat(
         [
             _stale(truth[truth["duplicated"]]).assign(etl_loaded_at=loaded - pd.Timedelta(days=1)),
@@ -120,12 +120,15 @@ def legacy_table(truth: pd.DataFrame) -> pd.DataFrame:
     tickets = rows["support_tickets_90d"]
     rows["support_tickets_90d"] = tickets.where(~rows["is_merged_account"], tickets * 2)
     rows["last_active_dt"] = rows["last_active_local"].dt.date
-    rows["snapshot_dt"] = SNAPSHOT
+    rows["snapshot_dt"] = day
     return rows.drop(columns=["last_active_local", "roll", "churned", "duplicated"])
 
 
 def modern_table(
-    truth: pd.DataFrame, defect: str | None = None, severity: float | None = None
+    truth: pd.DataFrame,
+    defect: str | None = None,
+    severity: float | None = None,
+    day: date = SNAPSHOT,
 ) -> pd.DataFrame:
     """The new table. `severity` is the share of eligible customers that the defect hits."""
     if defect is not None and defect not in DEFECTS:
@@ -158,8 +161,8 @@ def modern_table(
             "survey_score": survey,
             "support_tickets_90d": truth["support_tickets_90d"],
             "last_active_date": last_active.dt.date,
-            "snapshot_date": SNAPSHOT,
-            "load_ts": pd.Timestamp("2026-12-01 04:00:00"),
+            "snapshot_date": day,
+            "load_ts": pd.Timestamp(day) + pd.Timedelta(days=1, hours=4),
         }
     )
     if defect == "duplicate_keys":

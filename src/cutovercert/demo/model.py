@@ -15,7 +15,7 @@ OFFER_SHARE = 0.15  # the strategy: offers go to the riskiest 15% of the trainin
 
 
 def _features(df: pd.DataFrame) -> pd.DataFrame:
-    idle = pd.Timestamp(SNAPSHOT) - pd.to_datetime(df["last_active_date"])
+    idle = pd.Timestamp(df.attrs.get("snapshot", SNAPSHOT)) - pd.to_datetime(df["last_active_date"])
     return pd.DataFrame(
         {
             "log_watch": np.log1p(df["watch_minutes"].astype(float)),

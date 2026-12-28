@@ -28,6 +28,8 @@ def site(tmp_path):
         ("ready", "READY FOR SIGN-OFF", []),
         ("fixes", "NEEDS ACCEPTANCE", PENDING),
         ("bad", "BLOCK", []),
+        ("short", "KEEP RUNNING", []),
+        ("odd", "SOMETHING NEW", []),
     ]:
         folder = tmp_path / name
         folder.mkdir()
@@ -92,6 +94,17 @@ def test_blocked_cannot_be_signed(site):
     assert state(client, "bad") == "Blocked" and not store.events()
 
 
+@pytest.mark.parametrize(
+    ("cert", "shown"), [("short", "Keep running"), ("odd", "Blocked"), ("bad", "Blocked")]
+)
+@pytest.mark.parametrize("decision", ["approve", "reject"])
+def test_only_finished_verdicts_can_be_signed(site, cert, shown, decision):
+    client, store, _ = site
+    assert state(client, cert) == shown
+    assert sign(client, cert, OWNER, "owner", decision, note="why").status_code == 409
+    assert store.events() == []
+
+
 def test_consumer_must_accept_corrections(site):
     client, store, _ = site
     refused = sign(client, "fixes", CONSUMER, "consumer")
@@ -143,9 +156,9 @@ def test_edited_evidence_cannot_be_signed_or_shown(site):
 
 def test_older_certificate_cannot_be_signed(site):
     client, store, _ = site
-    old = store._certificates[-1]
+    old = next(c for c in store._certificates if c.id == "ready")
     store._certificates.insert(0, Certificate(**vars(old) | {"id": "newer"}))
-    assert state(client, old.id) in ("Replaced", "Blocked")
+    assert state(client, old.id) == "Replaced"
     assert "newer" in sign(client, old.id, OWNER, "owner").json()["detail"]
 
 

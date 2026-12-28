@@ -5,12 +5,14 @@ from __future__ import annotations
 import importlib
 import re
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from .certificate import Certificate, certify, evidence_sha256, summary, write
 from .contract import load_contract
 from .lineage import wait_for_consumers
+from .parallel import ParallelCertificate, certify_run, write_run
+from .parallel import summary as run_summary
 
 RESULT_SCHEMA = """certificate_id string, evidence_sha256 string,
 issued_at string, contract string, contract_sha256 string, old_table string,
@@ -50,6 +52,10 @@ def workspace_get():
     return lambda path, query: client.do("GET", path, query=query)
 
 
+def describe(cert: Certificate | ParallelCertificate) -> str:
+    return run_summary(cert) if isinstance(cert, ParallelCertificate) else summary(cert)
+
+
 def certify_tables(
     spark,
     contract_path: str,
@@ -60,9 +66,12 @@ def certify_tables(
     results: str | None = None,
     lineage_wait: float = 600,
     get=None,
-) -> Certificate:
+    start: date | None = None,
+) -> Certificate | ParallelCertificate:
     progress("Reading the tables")
     contract = replace(load_contract(contract_path), old_table=old, new_table=new)
+    if start and not contract.parallel_run:
+        raise ValueError("A start day only applies to a contract with a parallel_run section")
     old_df, old_version = read_pinned(spark, old)
     new_df, new_version = read_pinned(spark, new)
     progress("Reading lineage")
@@ -70,19 +79,18 @@ def certify_tables(
     progress("Training or loading the model")
     decide = load_model(model)
     progress("Comparing the tables")
-    cert = certify(
-        contract,
-        old_df,
-        new_df,
-        decide,
-        lineage,
-        {"old": old_version, "new": new_version},
-    )
+    versions = {"old": old_version, "new": new_version}
+    if contract.parallel_run:
+        cert = certify_run(
+            contract, old_df, new_df, decide, lineage, versions, start=start, progress=progress
+        )
+    else:
+        cert = certify(contract, old_df, new_df, decide, lineage, versions)
     progress("Writing the certificate")
     # One folder per certificate, so a later run never overwrites the evidence of an earlier one.
     stamp = re.sub(r"\D", "", cert.issued_at)
     folder = Path(out) / new.split(".")[-1] / f"{stamp}_v{old_version}_v{new_version}_{cert.id[:8]}"
-    page = write(cert, folder)
+    page = write_run(cert, folder) if contract.parallel_run else write(cert, folder)
     if results:
         record = page.with_name("certificate.json")
         row = (
@@ -97,7 +105,7 @@ def certify_tables(
             new_version,
             cert.verdict,
             "pass" if cert.simple_test_passes else "fail",
-            summary(cert),
+            describe(cert),
             [c.name for c in cert.failed],
             cert.failed_columns,
             str(page),

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field, fields
+from datetime import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -67,6 +69,27 @@ class Limits:
 
 
 @dataclass(frozen=True)
+class Arrival:
+    """When the new table has to be ready for the people who use it."""
+
+    column: str  # new-table column holding the load time; the latest value of each day counts
+    deadline: str  # "HH:MM"
+    days_after: int = 1  # days after the snapshot date
+    timezone: str = "UTC"
+
+
+@dataclass(frozen=True)
+class ParallelRun:
+    """Both tables run side by side, one snapshot per calendar day."""
+
+    clean_days: int  # the latest days in a row that must have no defects
+    include_month_end: bool = False
+    # Block if a growing difference would cross its limit within this many days.
+    drift_horizon_days: int | None = None
+    arrival: Arrival | None = None
+
+
+@dataclass(frozen=True)
 class Contract:
     name: str
     consumer: str
@@ -81,6 +104,7 @@ class Contract:
     added_columns: list[str] = field(default_factory=list)
     legacy_duplicates: LegacyDuplicates | None = None
     downstream: list[str] = field(default_factory=list)  # tables known to read the old table
+    parallel_run: ParallelRun | None = None  # without it, exactly one day is certified
     mapping_review: dict | None = None  # present when a model suggested the mappings
     sha256: str = ""
 
@@ -110,6 +134,43 @@ def _build(cls, data, where: str):
         raise ContractError(f"{where}: {e}") from None
 
 
+MIN_DRIFT_DAYS = 5  # fewer points cannot tell a trend from noise
+
+
+def _whole(value, least: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= least
+
+
+def _parallel_run(raw) -> ParallelRun:
+    where = "parallel_run"
+    if isinstance(raw, dict) and raw.get("arrival") is not None:
+        raw = raw | {"arrival": _build(Arrival, raw["arrival"], f"{where} arrival")}
+    run = _build(ParallelRun, raw, where)
+    if not _whole(run.clean_days, 1):
+        raise ContractError(f"{where}: clean_days must be a whole number, 1 or more")
+    if not isinstance(run.include_month_end, bool):
+        raise ContractError(f"{where}: include_month_end must be true or false")
+    if run.drift_horizon_days is not None:
+        if not _whole(run.drift_horizon_days, 1):
+            raise ContractError(f"{where}: drift_horizon_days must be a whole number, 1 or more")
+        if run.clean_days < MIN_DRIFT_DAYS:
+            raise ContractError(
+                f"{where}: finding drift needs clean_days of {MIN_DRIFT_DAYS} or more"
+            )
+    if a := run.arrival:
+        try:
+            time.fromisoformat(a.deadline)
+        except (TypeError, ValueError):  # YAML reads an unquoted 10:30 as the number 630
+            raise ContractError(f'{where}: write the deadline in quotes, as "06:00"') from None
+        if not _whole(a.days_after, 0):
+            raise ContractError(f"{where}: days_after must be a whole number, 0 or more")
+        try:
+            ZoneInfo(a.timezone)
+        except (TypeError, ValueError, OSError, KeyError):
+            raise ContractError(f"{where}: unknown timezone {a.timezone!r}") from None
+    return run
+
+
 def parse_contract(text: str) -> Contract:
     raw = yaml.safe_load(text)
     if not isinstance(raw, dict):
@@ -136,6 +197,8 @@ def parse_contract(text: str) -> Contract:
         raw["legacy_duplicates"] = _build(
             LegacyDuplicates, raw["legacy_duplicates"], "legacy_duplicates"
         )
+    if raw.get("parallel_run") is not None:
+        raw["parallel_run"] = _parallel_run(raw["parallel_run"])
     contract = _build(
         Contract,
         raw

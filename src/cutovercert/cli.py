@@ -3,37 +3,50 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from pathlib import Path
 
 from .demo.generate import SCENARIOS
+from .demo.parallel import RUNS
 from .verdict import READY
 
 DEFAULT_MODEL = "system.ai.gpt-oss-120b"
 
 
 def run_demo(args: argparse.Namespace) -> int:
-    from .certificate import summary, write
+    from .catalog import describe
+    from .certificate import write
     from .demo.model import RetentionStrategy
+    from .demo.parallel import certify_demo_run, correct_run
     from .demo.run import correct, run_scenario
+    from .parallel import write_run
     from .spark import get_spark
 
-    names = list(SCENARIOS) if args.scenario == "all" else [args.scenario]
+    groups = {"all": [*SCENARIOS, *RUNS], "days": list(SCENARIOS), "runs": list(RUNS)}
+    names = groups.get(args.scenario, [args.scenario])
     spark = get_spark()
     decide = RetentionStrategy()
     right = 0
     for name in names:
-        cert = run_scenario(spark, name, args.out / name, decide, args.rows, args.seed)
-        page = write(cert, args.out / name)
-        ok = correct(name, cert)
+        folder = args.out / name
+        if name in RUNS:
+            cert = certify_demo_run(spark, name, folder, decide, args.rows, args.seed)
+            page, ok = write_run(cert, folder), correct_run(name, cert)
+        else:
+            cert = run_scenario(spark, name, folder, decide, args.rows, args.seed)
+            page, ok = write(cert, folder), correct(name, cert)
         right += ok
-        print(f"\n{name}: {SCENARIOS[name]}")
+        print(f"\n{name}: {(SCENARIOS | RUNS)[name]}")
         print(f"  Simple 99% match test: {'pass' if cert.simple_test_passes else 'fail'}")
         print(f"  CutoverCert:           {cert.verdict}")
-        print(f"  {summary(cert)}")
+        print(f"  {describe(cert)}")
         for check in cert.failed:
             print(f"    failed: {check.name}: {check.found}. {check.limit}")
         for check in cert.pending:
             print(f"    to accept: {check.found}")
+        for check in cert.checks:
+            if check.waiting:
+                print(f"    needs more days: {check.name}: {check.found}. {check.limit}")
         print(f"  Matches what was planted: {'yes' if ok else 'NO'}")
         print(f"  {page}")
     print(f"\n{right} of {len(names)} scenarios judged correctly")
@@ -51,8 +64,7 @@ def run_bench(args: argparse.Namespace) -> int:
 
 
 def run_certify(args: argparse.Namespace) -> int:
-    from .catalog import certify_tables
-    from .certificate import summary
+    from .catalog import certify_tables, describe
     from .spark import get_spark
 
     cert = certify_tables(
@@ -64,10 +76,13 @@ def run_certify(args: argparse.Namespace) -> int:
         args.out,
         args.results,
         args.lineage_wait,
+        start=args.start,
     )
     print(cert.verdict)
-    print(summary(cert))
-    for check in [*cert.failed, *cert.pending]:
+    print(describe(cert))
+    for check in cert.checks:
+        if check.passed:
+            continue
         print(f"  {check.name}: {check.found}. {check.limit}")
     return 1 if args.gate and cert.verdict != READY else 0
 
@@ -156,7 +171,9 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
 
     demo = commands.add_parser("demo", help="Generate synthetic tables and certify them")
-    demo.add_argument("scenario", nargs="?", choices=[*SCENARIOS, "all"], default="all")
+    demo.add_argument(
+        "scenario", nargs="?", choices=[*SCENARIOS, *RUNS, "days", "runs", "all"], default="all"
+    )
     demo.add_argument("--rows", type=positive, default=50_000)
     demo.add_argument("--seed", type=int, default=7)
     demo.add_argument("--out", type=Path, default=Path("out"))
@@ -182,6 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     cert.add_argument("--out", required=True, help="Folder for certificates, such as a volume path")
     cert.add_argument("--results", help="Table to append the result to, as catalog.schema.table")
     cert.add_argument("--lineage-wait", type=float, default=600, help="Seconds to wait for lineage")
+    cert.add_argument(
+        "--start",
+        type=date.fromisoformat,
+        help="Parallel runs only: also show days from this date, as YYYY-MM-DD",
+    )
     cert.add_argument("--gate", action="store_true", help="Fail unless the verdict is ready")
     cert.set_defaults(run=run_certify)
 

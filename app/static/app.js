@@ -143,7 +143,7 @@ async function showCertificate(id) {
   const history = data.history.filter((e) => e.certificate_id === id);
   const action = el("div", {}, el("p", { className: "muted", textContent: "Checking the evidence and both tables." }));
   const versions = cert.new_version === null ? "" : ` Versions compared: old ${cert.old_version}, new ${cert.new_version}.`;
-  const color = { "READY FOR SIGN-OFF": "ok", "NEEDS ACCEPTANCE": "wait" }[cert.verdict] || "";
+  const color = { "READY FOR SIGN-OFF": "ok", "NEEDS ACCEPTANCE": "wait", "KEEP RUNNING": "wait" }[cert.verdict] || "";
   main.replaceChildren(
     el("p", {}, el("a", { href: "#", textContent: "All cutovers" })),
     el("h2", { textContent: cert.new_table }),
@@ -169,6 +169,7 @@ async function showCertificate(id) {
     parts.push(el("p", { className: "bad", textContent: `Changed since it was certified: ${detail.changed_tables.join(", ")}. It has to be certified again before anyone approves it.` }));
   }
   if (cert.status === "Blocked") parts.push(el("p", { textContent: "A blocked certificate cannot be signed. Fix the table and certify it again." }));
+  else if (cert.status === "Keep running") parts.push(el("p", { textContent: "This parallel run is too short to sign. Certify it again after more days." }));
   else if (!cert.newest) parts.push(el("p", { textContent: "A newer certificate exists for this table." }));
   else if (!data.roles.length) parts.push(el("p", { textContent: "You can read this, but you are not listed as an approver." }));
   else parts.push(decisionForm(cert, detail, history));
