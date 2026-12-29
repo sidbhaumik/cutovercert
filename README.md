@@ -9,6 +9,16 @@ switch**.
 
 > All data is synthetic, from a fictional streaming service.
 
+## What you get
+
+One page that says whether it is safe to switch, and why. This one is from the demo. Every day passes, both
+the simple 99% test and CutoverCert's own daily checks. But the errors grow each day, and would pass the
+agreed limit about three days later:
+
+<img src="docs/certificate.png" width="760" alt="A certificate with the verdict BLOCK. All five days are clean and pass a simple 99% test, but unexplained differences in last_active_date grow from 0.11% to 0.59%. A chart continues the trend to the 1% limit in about 3 days.">
+
+The rest of the page lists the approved changes, the accepted corrections and what the certificate does not prove.
+
 ## Does it work?
 
 150 random synthetic migrations, compared with two versions of the 99% test

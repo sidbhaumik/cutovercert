@@ -349,7 +349,9 @@ def _run_checks(
             also = f". Also growing in {len(same) - 1} other places" if len(same) > 1 else ""
             checks.append(
                 Check(
-                    f"{column or 'Decisions changed by defects'}: growing",
+                    f"{column}: differences growing"
+                    if column
+                    else "Decisions changed by defects: growing",
                     False,
                     f"{t.where}: {pct(t.rates[0])} to {pct(t.rates[-1])} in {len(t.rates)} days. "
                     f"At this pace it passes {pct(t.limit)} in {_about(t.crosses_in)}{also}",
@@ -495,7 +497,8 @@ def summary(run: ParallelCertificate) -> str:
     growing = [t for t in run.trends if t.crosses_in is not None]
     if growing:
         t = growing[0]
-        reasons.append(f"{t.label} is growing and passes its limit in {_about(t.crosses_in)}")
+        what = f"unexplained differences in {t.label}" if t.column else t.label.lower()
+        reasons.append(f"{what} are growing and pass their limit in {_about(t.crosses_in)}")
     known = ("Clean days", "A month end", "New table on time")
     others = [
         c.name
