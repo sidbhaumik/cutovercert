@@ -11,7 +11,7 @@ from cutovercert import parallel
 from cutovercert.catalog import certify_tables
 from cutovercert.contract import ContractError, parse_contract
 from cutovercert.demo.model import RetentionStrategy
-from cutovercert.demo.parallel import RUNS, certify_demo_run, correct_run
+from cutovercert.demo.parallel import REASONS, RUNS, certify_demo_run, correct_run
 from cutovercert.lineage import Consumer, Lineage
 from cutovercert.parallel import Trend, certify_run, fit_trend, summary, write_run
 from cutovercert.verdict import BLOCK, KEEP_RUNNING, PENDING, READY, Check
@@ -268,6 +268,7 @@ def strategy():
 def test_demo_runs(spark, strategy, tmp_path, name):
     result = certify_demo_run(spark, name, tmp_path, strategy, 20_000, 7)
     assert correct_run(name, result), (result.verdict, summary(result))
+    assert {c.name for c in result.failed} == REASONS.get(name, set())
     if name != "run_clean":
         # The point of a parallel run: the latest day alone would have been signed off.
         assert result.days[-1].certificate.verdict == READY

@@ -2,7 +2,7 @@ resources:
   jobs:
     cutover_demo:
       name: cutovercert-demo
-      description: Creates synthetic tables, drafts column mappings, certifies nine cutovers, and grades the verdicts.
+      description: Creates synthetic tables, drafts column mappings, certifies nine cutovers and five parallel runs, and grades the verdicts.
       performance_target: PERFORMANCE_OPTIMIZED  # someone is waiting on this demo; use STANDARD for scheduled runs
       max_concurrent_runs: 1
       timeout_seconds: 3600
@@ -78,9 +78,33 @@ resources:
                   - --out=/Volumes/${var.catalog}/${var.schema}/files/certificates
                   - --results=${var.catalog}.${var.schema}.certificates
 
+        - task_key: certify_runs  # five days each, so a longer limit
+          depends_on:
+            - task_key: setup
+          for_each_task:
+            inputs: '["run_clean","run_too_short","run_month_end","run_late","run_drift"]'
+            concurrency: 5
+            task:
+              task_key: certify_one_run
+              timeout_seconds: 1800
+              max_retries: 1
+              environment_key: default
+              python_wheel_task:
+                package_name: cutovercert
+                entry_point: cutovercert-job
+                parameters:
+                  - certify
+                  - --contract=/Volumes/${var.catalog}/${var.schema}/files/contracts/{{input}}.yaml
+                  - --old=${var.catalog}.${var.schema}.customer_daily
+                  - --new=${var.catalog}.${var.schema}.customer_daily_v2_{{input}}
+                  - --model=cutovercert.demo.model:RetentionStrategy
+                  - --out=/Volumes/${var.catalog}/${var.schema}/files/certificates
+                  - --results=${var.catalog}.${var.schema}.certificates
+
         - task_key: grade
           depends_on:
             - task_key: certify
+            - task_key: certify_runs
           environment_key: default
           python_wheel_task:
             package_name: cutovercert

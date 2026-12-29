@@ -175,6 +175,6 @@ CutoverCert covers a table that was *changed on purpose*.
 3. **Done:** Unity Catalog tables, a bundle, and lineage to find affected consumers.
 4. **Done:** Databricks App with sign-off history.
 5. **Done:** AI-suggested column mappings, approved by a person.
-6. **Done, local only:** parallel runs over several days. Not yet run on Databricks.
+6. **Done:** parallel runs over several days, locally and on Databricks.
 
 Out of scope for now: real-time alerts, other platforms, a data catalog, login and roles.

@@ -9,15 +9,17 @@ import yaml
 from ..catalog import quoted
 from ..verdict import BLOCK
 from .generate import DEFECTS, PLANTED_COLUMNS, SCENARIOS, customers, legacy_table, modern_table
+from .parallel import EXPECTED, REASONS, RUNS, make_run, run_contract_text
 from .run import contract_text, expected_verdict
 
 FORGOTTEN = "forgotten_consumer"  # clean tables, but lineage finds a reader nobody listed
 ALL = [*SCENARIOS, FORGOTTEN]
 OLD = "customer_activity"
+OLD_DAILY = "customer_daily"  # one snapshot per day, for the parallel runs
 
 
 def new_name(scenario: str) -> str:
-    return f"{OLD}_v2_{scenario}"
+    return f"{OLD_DAILY if scenario in RUNS else OLD}_v2_{scenario}"
 
 
 def scenario_contract_text(scenario: str) -> str:
@@ -60,11 +62,23 @@ def setup(spark, schema: str, volume: str, rows: int, seed: int) -> None:
         save(modern_table(truth, scenario if scenario in DEFECTS else None), new_name(scenario))
         (contracts / f"{scenario}.yaml").write_text(scenario_contract_text(scenario))
 
+    for i, name in enumerate(RUNS):
+        demo = make_run(name, rows, seed)
+        if i == 0:  # every run compares against the same old table
+            save(demo.old, OLD_DAILY)
+            spark.sql(
+                f"""CREATE OR REPLACE TABLE {table("retention_daily")} AS
+                SELECT snapshot_dt, cust_id, watch_minutes_30d, active_days_30d, last_active_dt
+                FROM {table(OLD_DAILY)}"""
+            )
+        save(demo.new, new_name(name))
+        (contracts / f"{name}.yaml").write_text(run_contract_text(["retention_daily"]))
+
 
 def grade(spark, schema: str) -> bool:
     """Compare the latest certificate for each scenario with what was planted."""
     good = True
-    for scenario in ALL:
+    for scenario in [*ALL, *RUNS]:
         row = (
             spark.table(quoted(f"{schema}.certificates"))
             .where(f"new_table = '{schema}.{new_name(scenario)}'")
@@ -75,7 +89,10 @@ def grade(spark, schema: str) -> bool:
             print(f"{scenario}: no certificate")
             good = False
             continue
-        if scenario == FORGOTTEN:
+        if scenario in RUNS:
+            ok = (row["verdict"], set(row["failed_columns"])) == EXPECTED[scenario]
+            ok &= set(row["failed_checks"]) == REASONS.get(scenario, set())
+        elif scenario == FORGOTTEN:
             ok = row["verdict"] == BLOCK and row["failed_checks"] == [
                 "Every downstream table is listed"
             ]

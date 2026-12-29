@@ -34,6 +34,16 @@ EXPECTED = {
     "run_drift": (BLOCK, {"last_active_date"}),
 }
 
+# The only checks each run should fail.
+REASONS = {
+    "run_month_end": {
+        "Clean days in a row, up to the latest",
+        "A month end is among the clean days",
+    },
+    "run_late": {"New table on time, latest 5 days"},
+    "run_drift": {"last_active_date: differences growing"},
+}
+
 
 @dataclass(frozen=True)
 class DemoRun:
@@ -41,7 +51,7 @@ class DemoRun:
     new: pd.DataFrame
 
 
-def run_contract() -> Contract:
+def run_contract_text(downstream: list[str] | None = None) -> str:
     raw = yaml.safe_load(contract_text())
     raw["parallel_run"] = {
         "clean_days": 5,
@@ -49,7 +59,13 @@ def run_contract() -> Contract:
         "drift_horizon_days": 30,
         "arrival": {"column": "load_ts", "deadline": "06:00"},
     }
-    return parse_contract(yaml.safe_dump(raw, sort_keys=False))
+    if downstream:
+        raw["downstream"] = downstream
+    return yaml.safe_dump(raw, sort_keys=False)
+
+
+def run_contract() -> Contract:
+    return parse_contract(run_contract_text())
 
 
 def _truth(rows: int, seed: int, day: date) -> pd.DataFrame:

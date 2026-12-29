@@ -120,10 +120,9 @@ databricks bundle deploy --profile <your-profile>
 databricks bundle run cutover_demo --profile <your-profile>
 ```
 
-The demo job covers the single-day scenarios. Parallel runs have only been run locally so far.
-
 The [bundle](databricks.yml) creates one schema (`workspace.cutovercert_dev` by default), a volume,
-one unscheduled job and the sign-off app. The job writes synthetic Delta tables, certifies nine cutovers, and fails if any
+one unscheduled job and the sign-off app. The job writes synthetic Delta tables, certifies nine cutovers and
+five parallel runs, and fails if any
 verdict differs from what was planted. Results go to the `certificates` table, and the pages to the
 `files` volume. `databricks bundle destroy` deletes the schema and everything in it.
 
