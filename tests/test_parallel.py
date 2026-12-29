@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from test_engine import CONTRACT
 
-from cutovercert import parallel
-from cutovercert.catalog import certify_tables
-from cutovercert.contract import ContractError, parse_contract
-from cutovercert.demo.model import RetentionStrategy
-from cutovercert.demo.parallel import REASONS, RUNS, certify_demo_run, correct_run
-from cutovercert.lineage import Consumer, Lineage
-from cutovercert.parallel import Trend, certify_run, fit_trend, summary, write_run
-from cutovercert.verdict import BLOCK, KEEP_RUNNING, PENDING, READY, Check
+from safetoswitch import parallel
+from safetoswitch.catalog import certify_tables
+from safetoswitch.contract import ContractError, parse_contract
+from safetoswitch.demo.model import RetentionStrategy
+from safetoswitch.demo.parallel import REASONS, RUNS, certify_demo_run, correct_run
+from safetoswitch.lineage import Consumer, Lineage
+from safetoswitch.parallel import Trend, certify_run, fit_trend, summary, write_run
+from safetoswitch.verdict import BLOCK, KEEP_RUNNING, PENDING, READY, Check
 
 RUN = """
 parallel_run:
@@ -242,10 +242,10 @@ def test_certify_command_path(spark, quick, monkeypatch, tmp_path):
     """The Unity Catalog entry point picks the parallel run from the contract alone."""
     old, new = tables(spark, days(NOV30, DEC3), days(NOV30, DEC3))
     monkeypatch.setattr(
-        "cutovercert.catalog.read_pinned", lambda _, name: (old if name == "c.s.a" else new, 3)
+        "safetoswitch.catalog.read_pinned", lambda _, name: (old if name == "c.s.a" else new, 3)
     )
-    monkeypatch.setattr("cutovercert.catalog.load_model", lambda path: None)
-    monkeypatch.setattr("cutovercert.catalog.wait_for_consumers", lambda *a: Lineage([], []))
+    monkeypatch.setattr("safetoswitch.catalog.load_model", lambda path: None)
+    monkeypatch.setattr("safetoswitch.catalog.wait_for_consumers", lambda *a: Lineage([], []))
     monkeypatch.setattr(parallel, "to_dict", lambda cert: {})
     contract = tmp_path / "contract.yaml"
     contract.write_text(CONTRACT + RUN)

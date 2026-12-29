@@ -2,9 +2,9 @@ from importlib.resources import files
 
 import pytest
 
-from cutovercert.contract import ContractError, parse_contract
+from safetoswitch.contract import ContractError, parse_contract
 
-TEXT = files("cutovercert.demo").joinpath("contract.yaml").read_text()
+TEXT = files("safetoswitch.demo").joinpath("contract.yaml").read_text()
 
 
 def test_demo_contract_loads():

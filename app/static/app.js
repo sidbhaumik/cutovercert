@@ -23,7 +23,7 @@ function say(text, good = false) {
 }
 
 async function call(path, options = {}) {
-  const headers = { "Content-Type": "application/json", "X-Requested-With": "cutovercert" };
+  const headers = { "Content-Type": "application/json", "X-Requested-With": "safetoswitch" };
   if (person) headers["X-Demo-User"] = person;
   const response = await fetch(path, { ...options, headers });
   const body = await response.json().catch(() => ({}));

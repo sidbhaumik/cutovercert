@@ -1,6 +1,6 @@
 # No workspace or profile is named here. Pass yours: databricks bundle deploy --profile <name>
 bundle:
-  name: cutovercert
+  name: cutovercert  # the project's first name. A new one here would orphan existing deployments
 
 include:
   - resources/*.yml
@@ -11,7 +11,7 @@ variables:
     default: workspace
   schema:
     description: Schema created by this bundle. `bundle destroy` deletes it and everything in it.
-    default: cutovercert_dev
+    default: cutovercert_dev  # renaming a deployed schema deletes it and its certificates
   app_name:
     description: "Sign-off app name: lowercase letters, digits and hyphens, at most 30 characters"
     default: cutovercert-${workspace.current_user.domain_friendly_name}

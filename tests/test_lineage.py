@@ -2,9 +2,9 @@
 
 import pytest
 
-from cutovercert.contract import parse_contract
-from cutovercert.demo.databricks import FORGOTTEN, scenario_contract_text
-from cutovercert.lineage import find_consumers, full_name, wait_for_consumers
+from safetoswitch.contract import parse_contract
+from safetoswitch.demo.databricks import FORGOTTEN, scenario_contract_text
+from safetoswitch.lineage import find_consumers, full_name, wait_for_consumers
 
 OLD, NEW = "c.s.customer_activity", "c.s.customer_activity_v2"
 FEATURES = {"catalog_name": "c", "schema_name": "s", "name": "retention_features"}

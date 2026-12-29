@@ -1,6 +1,6 @@
 import pytest
 
-from cutovercert.spark import get_spark
+from safetoswitch.spark import get_spark
 
 
 @pytest.fixture(scope="session")

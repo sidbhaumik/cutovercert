@@ -13,7 +13,7 @@ from signoff import Certificate, Event, status  # noqa: E402
 from store import DatabricksStore, DemoStore  # noqa: E402
 
 from app import create_app, fingerprint, from_environment  # noqa: E402
-from cutovercert.certificate import evidence_sha256  # noqa: E402
+from safetoswitch.certificate import evidence_sha256  # noqa: E402
 
 OWNER, CONSUMER, BOTH, VISITOR = DemoStore.PEOPLE
 PENDING = [
@@ -53,7 +53,7 @@ def sign(client, cert, who, role, decision="approve", note="", fixes=(), headers
     return client.post(
         f"/api/certificates/{cert}/decisions",
         json={"role": role, "decision": decision, "note": note, "accepted_fixes": list(fixes)},
-        headers={"X-Demo-User": who, "X-Requested-With": "cutovercert"} | (headers or {}),
+        headers={"X-Demo-User": who, "X-Requested-With": "safetoswitch"} | (headers or {}),
     )
 
 
@@ -176,7 +176,7 @@ def test_requests_need_sign_in_and_the_app_header(site):
 
 
 def test_demo_mode_refuses_to_run_on_databricks(monkeypatch, tmp_path):
-    monkeypatch.setenv("CUTOVERCERT_DEMO", str(tmp_path))
+    monkeypatch.setenv("SAFETOSWITCH_DEMO", str(tmp_path))
     monkeypatch.setenv("DATABRICKS_APP_NAME", "x")
     with pytest.raises(RuntimeError, match="must not run on Databricks"):
         from_environment()

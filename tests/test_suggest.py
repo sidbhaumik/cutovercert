@@ -5,11 +5,11 @@ import json
 import pytest
 import yaml
 
-from cutovercert.compare import compare
-from cutovercert.contract import ContractError, parse_contract
-from cutovercert.demo.mapping_eval import cases, mapping, score
-from cutovercert.review import review, unapproved
-from cutovercert.suggest import (
+from safetoswitch.compare import compare
+from safetoswitch.contract import ContractError, parse_contract
+from safetoswitch.demo.mapping_eval import cases, mapping, score
+from safetoswitch.review import review, unapproved
+from safetoswitch.suggest import (
     Pair,
     Profile,
     Suggestion,

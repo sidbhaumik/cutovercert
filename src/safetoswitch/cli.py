@@ -38,7 +38,7 @@ def run_demo(args: argparse.Namespace) -> int:
         right += ok
         print(f"\n{name}: {(SCENARIOS | RUNS)[name]}")
         print(f"  Simple 99% match test: {'pass' if cert.simple_test_passes else 'fail'}")
-        print(f"  CutoverCert:           {cert.verdict}")
+        print(f"  SafeToSwitch:           {cert.verdict}")
         print(f"  {describe(cert)}")
         for check in cert.failed:
             print(f"    failed: {check.name}: {check.found}. {check.limit}")
@@ -167,7 +167,7 @@ def positive(text: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="cutovercert", description=__doc__)
+    parser = argparse.ArgumentParser(prog="safetoswitch", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
     demo = commands.add_parser("demo", help="Generate synthetic tables and certify them")
@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
 def job() -> None:
     """Entry point for Databricks wheel tasks, which treat any SystemExit as a failure."""
     if code := main():
-        raise RuntimeError(f"cutovercert finished with exit code {code}")
+        raise RuntimeError(f"safetoswitch finished with exit code {code}")
 
 
 if __name__ == "__main__":

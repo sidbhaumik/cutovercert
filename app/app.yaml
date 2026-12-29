@@ -3,7 +3,7 @@ command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
 env:
   - name: DATABRICKS_WAREHOUSE_ID
     valueFrom: warehouse
-  - name: CUTOVERCERT_FILES
+  - name: SAFETOSWITCH_FILES
     valueFrom: files
   - name: TWO_PERSON_RULE
     value: "true"

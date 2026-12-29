@@ -1,6 +1,6 @@
 """Draw the README banner from the demo results, so its rows and numbers are real.
 
-Run `cutovercert demo` first, then `.venv/bin/python docs/banner.py`.
+Run `safetoswitch demo` first, then `.venv/bin/python docs/banner.py`.
 """
 
 import json
@@ -75,7 +75,7 @@ def banner(cert: dict) -> str:
     css.append(show("dim", 42, "opacity:1", "opacity:.6").replace(".dim{", ".fine{"))
 
     key, minutes, hours = rows[wrong]
-    alt = f"CutoverCert. Five customers are compared between an old and a new table. {match:.2%} of all rows match, but {worst:.2%} are wrong in one region, so the switch is blocked."
+    alt = f"SafeToSwitch. Five customers are compared between an old and a new table. {match:.2%} of all rows match, but {worst:.2%} are wrong in one region, so the switch is blocked."
     # Without animation support, or with reduced motion, the picture shows the finished state.
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 416" role="img" aria-label="{alt}">
 <style>
@@ -96,7 +96,7 @@ text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvet
 }}
 </style>
 <rect x=".5" y=".5" width="887" height="415" rx="12" fill="{CARD}" stroke="{EDGE}"/>
-<text class="name" x="33" y="84">CutoverCert</text>
+<text class="name" x="33" y="84">SafeToSwitch</text>
 <text class="tag" x="36" y="124">Prove that a rebuilt table</text>
 <text class="tag" x="36" y="152">is safe for the models that</text>
 <text class="tag" x="36" y="180">depend on it, before you switch.</text>

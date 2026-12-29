@@ -9,7 +9,7 @@ resources:
         env:
           - name: DATABRICKS_WAREHOUSE_ID
             value_from: warehouse
-          - name: CUTOVERCERT_FILES
+          - name: SAFETOSWITCH_FILES
             value_from: files
           - name: TWO_PERSON_RULE
             value: "true"

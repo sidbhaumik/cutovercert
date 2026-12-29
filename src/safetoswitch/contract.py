@@ -180,7 +180,7 @@ def parse_contract(text: str) -> Contract:
         if waiting:
             raise ContractError(
                 f"This is a draft. A person still has to approve: {', '.join(waiting)}. "
-                "Run `cutovercert review` on it"
+                "Run `safetoswitch review` on it"
             )
 
     columns = []

@@ -2,9 +2,9 @@
 
 import pytest
 
-from cutovercert.demo.benchmark import Run, interval, report, true_damage
-from cutovercert.demo.generate import DEFECTS, Mix, customers, legacy_table, modern_table
-from cutovercert.demo.run import demo_contract
+from safetoswitch.demo.benchmark import Run, interval, report, true_damage
+from safetoswitch.demo.generate import DEFECTS, Mix, customers, legacy_table, modern_table
+from safetoswitch.demo.run import demo_contract
 
 TRUTH = customers(5_000, 3, Mix(duplicated=0.02))
 

@@ -8,15 +8,15 @@ Three tests are compared:
 
 - **Simple 99%:** row counts agree within 1%, and every column matches the old table at 99% or better.
 - **Adjusted 99%:** the same, but differences the contract explains are allowed. This is a careful manual check.
-- **CutoverCert:** adds exact keys, limits within every segment, and the effect on model decisions.
+- **SafeToSwitch:** adds exact keys, limits within every segment, and the effect on model decisions.
 
-| Blocked | Simple 99% | Adjusted 99% | CutoverCert | 95% interval for CutoverCert |
+| Blocked | Simple 99% | Adjusted 99% | SafeToSwitch | 95% interval for SafeToSwitch |
 |---|---|---|---|---|
 | Healthy migrations (should be none) | 30 of 50 | 0 of 50 | 0 of 50 | 0% to 7% |
 | Defects over the contract's row limits (should be all) | 59 of 76 | 35 of 76 | 76 of 76 | 95% to 100% |
 | Smaller defects, within the row limits | 17 of 21 | 0 of 21 | 11 of 21 | 32% to 72% |
 
-CutoverCert reported the difference on the right columns or keys in 97 of 97 defective runs.
+SafeToSwitch reported the difference on the right columns or keys in 97 of 97 defective runs.
 
 The simple test's catches are partly luck: it also blocks many healthy migrations, because it cannot tell an
 intended change from a bug. Smaller defects can still be blocked when they move too many decisions. The ones that
@@ -24,7 +24,7 @@ are not blocked are inside what the contract allows, and the certificate lists t
 
 ## By defect
 
-| Over the row limits | Simple 99% | Adjusted 99% | CutoverCert |
+| Over the row limits | Simple 99% | Adjusted 99% | SafeToSwitch |
 |---|---|---|---|
 | `regional_feed` | 11 of 14 | 7 of 14 | 14 of 14 |
 | `null_to_zero` | 10 of 10 | 9 of 10 | 10 of 10 |

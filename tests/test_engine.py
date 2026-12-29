@@ -2,10 +2,10 @@
 
 import pytest
 
-from cutovercert.certificate import certify, summary, to_html
-from cutovercert.contract import parse_contract
-from cutovercert.lineage import Consumer, Lineage
-from cutovercert.verdict import BLOCK, PENDING, READY, pct
+from safetoswitch.certificate import certify, summary, to_html
+from safetoswitch.contract import parse_contract
+from safetoswitch.lineage import Consumer, Lineage
+from safetoswitch.verdict import BLOCK, PENDING, READY, pct
 
 CONTRACT = """
 name: "<b>tiny</b>"

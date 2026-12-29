@@ -1,4 +1,4 @@
-# CutoverCert: project spec
+# SafeToSwitch: project spec
 
 ## Problem
 
@@ -13,7 +13,7 @@ The usual answer is "B matches A at 99%". That can hide a serious problem:
 
 ## Product
 
-CutoverCert compares A and B against a contract agreed with the consumer, and issues a one-page
+SafeToSwitch compares A and B against a contract agreed with the consumer, and issues a one-page
 certificate with evidence. It has four verdicts:
 
 - **READY FOR SIGN-OFF:** every check passed.
@@ -166,7 +166,7 @@ The scenarios are listed in the [README](../README.md#demo-scenarios), with the
 ## Related work
 
 [lakefreight](https://github.com/sidbhaumik/lakefreight) proves a *copied* table is identical.
-CutoverCert covers a table that was *changed on purpose*.
+SafeToSwitch covers a table that was *changed on purpose*.
 
 ## Milestones
 

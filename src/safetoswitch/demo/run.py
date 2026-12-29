@@ -15,7 +15,7 @@ from .generate import DEFECTS, PLANTED_COLUMNS, customers, legacy_table, modern_
 
 
 def contract_text(scenario: str = "clean") -> str:
-    text = files("cutovercert.demo").joinpath("contract.yaml").read_text()
+    text = files("safetoswitch.demo").joinpath("contract.yaml").read_text()
     if scenario in ("unaccepted_fix", "undeclared_fix"):
         raw = yaml.safe_load(text)
         tickets = next(c for c in raw["columns"] if c["name"] == "support_tickets")

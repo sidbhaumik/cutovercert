@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from cutovercert.certificate import write
-from cutovercert.demo.generate import SCENARIOS
-from cutovercert.demo.model import RetentionStrategy
-from cutovercert.demo.run import correct, run_scenario
+from safetoswitch.certificate import write
+from safetoswitch.demo.generate import SCENARIOS
+from safetoswitch.demo.model import RetentionStrategy
+from safetoswitch.demo.run import correct, run_scenario
 
 
 @pytest.fixture(scope="module")

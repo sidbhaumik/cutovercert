@@ -1,6 +1,6 @@
 [project]
-name = "cutovercert"
-version = "0.6.0"
+name = "safetoswitch"
+version = "0.7.0"
 description = "Certify that a rebuilt table is safe for the models and strategies that depend on it"
 readme = "README.md"
 license = "MIT"
@@ -16,8 +16,8 @@ dependencies = [
 ]
 
 [project.scripts]
-cutovercert = "cutovercert.cli:main"
-cutovercert-job = "cutovercert.cli:job"
+safetoswitch = "safetoswitch.cli:main"
+safetoswitch-job = "safetoswitch.cli:job"
 
 [project.optional-dependencies]
 # Local Spark. Leave this out on Databricks, which supplies its own.
@@ -34,7 +34,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cutovercert = ["demo/*.yaml"]
+safetoswitch = ["demo/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

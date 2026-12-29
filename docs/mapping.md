@@ -26,7 +26,7 @@ pair, so every total below counts the same 32 columns three times.
 Run it again (this calls the models, which Databricks bills per token):
 
 ```bash
-.venv/bin/cutovercert evaluate-suggestions --warehouse <id> --profile <your-profile> --models system.ai.gpt-oss-120b,system.ai.gpt-oss-20b
+.venv/bin/safetoswitch evaluate-suggestions --warehouse <id> --profile <your-profile> --models system.ai.gpt-oss-120b,system.ai.gpt-oss-20b
 ```
 
 Every answer is in [mapping-runs.json](mapping-runs.json).

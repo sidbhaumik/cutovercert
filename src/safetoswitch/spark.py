@@ -19,7 +19,7 @@ def get_spark(cores: int = 4):
         os.environ["JAVA_HOME"] = str(jdk4py.JAVA_HOME)
     spark = (
         SparkSession.builder.master(f"local[{cores}]")
-        .appName("cutovercert")
+        .appName("safetoswitch")
         .config("spark.ui.enabled", "false")
         .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.driver.host", "127.0.0.1")

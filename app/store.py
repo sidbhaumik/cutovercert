@@ -145,7 +145,7 @@ class DatabricksStore:
 
 
 class DemoStore:
-    """Certificates written by `cutovercert demo`. Decisions are lost when the app stops."""
+    """Certificates written by `safetoswitch demo`. Decisions are lost when the app stops."""
 
     PEOPLE = {
         "olivia@example.com": {"owner"},

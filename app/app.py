@@ -17,12 +17,12 @@ from pydantic import BaseModel, Field
 from signoff import Certificate, Event, Refused, check, newest, status
 from store import DatabricksStore, DemoStore
 
-log = logging.getLogger("cutovercert")
+log = logging.getLogger("safetoswitch")
 STATIC = Path(__file__).parent / "static"
 
 
 def fingerprint(page: bytes, record: bytes) -> str:
-    """Must match cutovercert.certificate.evidence_sha256."""
+    """Must match safetoswitch.certificate.evidence_sha256."""
     return hashlib.sha256(
         hashlib.sha256(page).digest() + hashlib.sha256(record).digest()
     ).hexdigest()
@@ -36,7 +36,7 @@ class Decision(BaseModel):
 
 
 def create_app(store, *, demo: bool = False, two_person: bool = True) -> FastAPI:
-    app = FastAPI(title="CutoverCert sign-off", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="SafeToSwitch sign-off", docs_url=None, redoc_url=None, openapi_url=None)
     pool = ThreadPoolExecutor(8)
 
     def user(
@@ -153,7 +153,7 @@ def create_app(store, *, demo: bool = False, two_person: bool = True) -> FastAPI
         who: str = Depends(user),
         x_requested_with: str | None = Header(None),
     ):
-        if x_requested_with != "cutovercert":  # other sites cannot send this header
+        if x_requested_with != "safetoswitch":  # other sites cannot send this header
             raise HTTPException(403, "Use the app to record a decision.")
         found = store.certificates()
         cert = find(found, certificate_id)
@@ -198,12 +198,12 @@ def create_app(store, *, demo: bool = False, two_person: bool = True) -> FastAPI
 
 def from_environment() -> FastAPI:
     two_person = os.environ.get("TWO_PERSON_RULE", "true").lower() != "false"
-    folder = os.environ.get("CUTOVERCERT_DEMO")
+    folder = os.environ.get("SAFETOSWITCH_DEMO")
     if folder:
         if "DATABRICKS_APP_NAME" in os.environ:
             raise RuntimeError("Demo mode has no sign-in, so it must not run on Databricks")
         return create_app(DemoStore(Path(folder), fingerprint), demo=True, two_person=two_person)
-    store = DatabricksStore(os.environ["DATABRICKS_WAREHOUSE_ID"], os.environ["CUTOVERCERT_FILES"])
+    store = DatabricksStore(os.environ["DATABRICKS_WAREHOUSE_ID"], os.environ["SAFETOSWITCH_FILES"])
     return create_app(store, two_person=two_person)
 
 

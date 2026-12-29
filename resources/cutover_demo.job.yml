@@ -1,13 +1,13 @@
 resources:
   jobs:
     cutover_demo:
-      name: cutovercert-demo
+      name: safetoswitch-demo
       description: Creates synthetic tables, drafts column mappings, certifies nine cutovers and five parallel runs, and grades the verdicts.
       performance_target: PERFORMANCE_OPTIMIZED  # someone is waiting on this demo; use STANDARD for scheduled runs
       max_concurrent_runs: 1
       timeout_seconds: 3600
       tags:
-        project: cutovercert
+        project: safetoswitch
         aidevkit_project: ai-dev-kit
       environments:
         - environment_key: default
@@ -19,8 +19,8 @@ resources:
         - task_key: setup
           environment_key: default
           python_wheel_task:
-            package_name: cutovercert
-            entry_point: cutovercert-job
+            package_name: safetoswitch
+            entry_point: safetoswitch-job
             parameters:
               - setup-databricks-demo
               - --schema=${var.catalog}.${resources.schemas.demo_schema.name}
@@ -31,8 +31,8 @@ resources:
             - task_key: setup
           environment_key: default
           python_wheel_task:
-            package_name: cutovercert
-            entry_point: cutovercert-job
+            package_name: safetoswitch
+            entry_point: safetoswitch-job
             parameters:
               - setup-signoff
               - --schema=${var.catalog}.${resources.schemas.demo_schema.name}
@@ -46,8 +46,8 @@ resources:
           timeout_seconds: 900
           environment_key: default
           python_wheel_task:
-            package_name: cutovercert
-            entry_point: cutovercert-job
+            package_name: safetoswitch
+            entry_point: safetoswitch-job
             parameters:
               - suggest
               - --old=${var.catalog}.${var.schema}.customer_activity
@@ -67,14 +67,14 @@ resources:
               max_retries: 1
               environment_key: default
               python_wheel_task:
-                package_name: cutovercert
-                entry_point: cutovercert-job
+                package_name: safetoswitch
+                entry_point: safetoswitch-job
                 parameters:
                   - certify
                   - --contract=/Volumes/${var.catalog}/${var.schema}/files/contracts/{{input}}.yaml
                   - --old=${var.catalog}.${var.schema}.customer_activity
                   - --new=${var.catalog}.${var.schema}.customer_activity_v2_{{input}}
-                  - --model=cutovercert.demo.model:RetentionStrategy
+                  - --model=safetoswitch.demo.model:RetentionStrategy
                   - --out=/Volumes/${var.catalog}/${var.schema}/files/certificates
                   - --results=${var.catalog}.${var.schema}.certificates
 
@@ -90,14 +90,14 @@ resources:
               max_retries: 1
               environment_key: default
               python_wheel_task:
-                package_name: cutovercert
-                entry_point: cutovercert-job
+                package_name: safetoswitch
+                entry_point: safetoswitch-job
                 parameters:
                   - certify
                   - --contract=/Volumes/${var.catalog}/${var.schema}/files/contracts/{{input}}.yaml
                   - --old=${var.catalog}.${var.schema}.customer_daily
                   - --new=${var.catalog}.${var.schema}.customer_daily_v2_{{input}}
-                  - --model=cutovercert.demo.model:RetentionStrategy
+                  - --model=safetoswitch.demo.model:RetentionStrategy
                   - --out=/Volumes/${var.catalog}/${var.schema}/files/certificates
                   - --results=${var.catalog}.${var.schema}.certificates
 
@@ -107,8 +107,8 @@ resources:
             - task_key: certify_runs
           environment_key: default
           python_wheel_task:
-            package_name: cutovercert
-            entry_point: cutovercert-job
+            package_name: safetoswitch
+            entry_point: safetoswitch-job
             parameters:
               - grade-databricks-demo
               - --schema=${var.catalog}.${var.schema}
