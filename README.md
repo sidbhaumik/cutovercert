@@ -13,7 +13,7 @@ switch**.
 
 From this page to a first verdict, then the sign-off, in 2 minutes 25 seconds:
 
-[<img src="docs/demo-video.jpg" width="760" alt="Play the demo video. It shows the demo's certificate for a table that passes a simple 99% match test, with the verdict BLOCK.">](docs/demo.mp4)
+https://github.com/user-attachments/assets/187bd019-3b9e-49a9-8292-466a9cf672a3
 
 ## What you get
 
