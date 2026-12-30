@@ -9,6 +9,12 @@ switch**.
 
 > All data is synthetic, from a fictional streaming service. This project was first called CutoverCert.
 
+## Watch a first run
+
+From this page to a first verdict, then the sign-off, in 2 minutes 25 seconds:
+
+[<img src="docs/demo-video.jpg" width="760" alt="Play the demo video. It shows the demo's certificate for a table that passes a simple 99% match test, with the verdict BLOCK.">](docs/demo.mp4)
+
 ## What you get
 
 One page that says whether it is safe to switch, and why. This one is from the demo. Every day passes, both
